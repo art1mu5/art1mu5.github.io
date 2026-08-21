@@ -1735,41 +1735,28 @@ pre,
 
             <article class="card project" data-reveal>
               <div class="project__head">
-                <h3 class="project__title">
-                  <a
-                    href="https://github.com/art1mu5/siegeiq"
-                    target="_blank"
-                    rel="noopener"
-                    >SiegeIQ</a
-                  >
-                </h3>
-                <span class="project__status project__status--active"
-                  >shipped</span
-                >
+                <h3 class="project__title">Computer forensics coursework</h3>
+                <span class="project__status">in progress</span>
               </div>
               <p class="project__desc">
-                A single-file web app I built and deployed — a data-driven
-                reference tool that loads and refreshes its dataset live, with a
-                graceful fallback baked in when the data files are missing.
-                <!-- EDIT: this card duplicates the live GitHub entry above.
-                     Once siegeiq shows in the feed you can delete this card, or
-                     keep it as a highlighted version — your call. -->
+                The hands-on side of my A.A.S. — structured casework where the
+                deliverable is a defensible report, not just a finding.
               </p>
               <ul class="project__points">
                 <li>
-                  Client-side only, no build step — the whole app is one HTML
-                  file that runs anywhere and deploys to GitHub Pages as-is.
+                  Evidence handling and chain of custody, hashing at every
+                  transfer so integrity holds up after the fact.
                 </li>
                 <li>
-                  Live data refresh with a bundled fallback, so the app still
-                  works even when the external data files can't be reached.
+                  Acquisition and artefact analysis, then writing it up so it
+                  survives somebody else reading it.
                 </li>
               </ul>
               <div class="project__foot">
                 <ul class="tag-list">
-                  <li class="tag">HTML / JS</li>
-                  <li class="tag">Python</li>
-                  <li class="tag">GitHub Pages</li>
+                  <li class="tag">chain of custody</li>
+                  <li class="tag">acquisition</li>
+                  <li class="tag">reporting</li>
                 </ul>
               </div>
             </article>
@@ -2242,6 +2229,13 @@ pre,
      */
     topic: null,
 
+    /**
+     * Repository names to hide from the feed, even if they'd otherwise match.
+     * The portfolio's own repo lives here — listing the site as one of its own
+     * projects is redundant. Names are matched case-insensitively.
+     */
+    exclude: ["art1mu5.github.io"],
+
     /** Maximum cards to render. */
     max: 9,
 
@@ -2450,11 +2444,18 @@ pre,
    * @returns {object[]}
    */
   function selectRepos(repos) {
+    var excluded = (CONFIG.exclude || []).map(function (n) {
+      return String(n).toLowerCase();
+    });
+
     return repos
       .filter(function (repo) {
         if (!CONFIG.includeForks && repo.fork) return false;
         if (!CONFIG.includeArchived && repo.archived) return false;
         if (repo.private) return false;
+        if (excluded.indexOf(String(repo.name).toLowerCase()) !== -1) {
+          return false;
+        }
         if (CONFIG.topic) {
           var topics = Array.isArray(repo.topics) ? repo.topics : [];
           return topics.indexOf(CONFIG.topic) !== -1;
